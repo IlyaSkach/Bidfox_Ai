@@ -6,8 +6,8 @@
 module.exports = {
   apps: [
     {
-      name: 'bidfox-bot',
-      script: 'bot/index.js',
+      name: 'bidfox-api',
+      script: 'server/index.js',
       cwd: __dirname,
       interpreter: 'node',
       env: { NODE_ENV: 'production' },

@@ -1,6 +1,7 @@
 /**
  * Telegram бот BidFox
  * Этап 1: приветствие после /start из поп-апа
+ * Требует: echo "149.154.167.220 api.telegram.org" | sudo tee -a /etc/hosts
  */
 
 import TelegramBot from 'node-telegram-bot-api';

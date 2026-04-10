@@ -1,0 +1,124 @@
+{
+  "briefs": [
+    {
+      "id": "br_1774504596744_x4xbvyx",
+      "url": "Тест",
+      "desc": "Тест",
+      "budget": "50 000 ₽",
+      "createdAt": "2026-03-26T05:56:36.744Z"
+    },
+    {
+      "id": "br_1774504974308_mzj3cva",
+      "url": "Тест",
+      "desc": "крайний",
+      "budget": "50 000 ₽",
+      "createdAt": "2026-03-26T06:02:54.308Z"
+    },
+    {
+      "id": "br_1774530554871_bmda0mo",
+      "url": "Тест",
+      "desc": "Тест ID",
+      "budget": "50 000 ₽",
+      "createdAt": "2026-03-26T13:09:14.871Z"
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "dl_1774504602835_qcno08e",
+      "briefId": "br_1774504596744_x4xbvyx",
+      "telegramUserId": 271823315,
+      "chatId": 271823315,
+      "userName": "SkIlyaA",
+      "status": "replied",
+      "createdAt": "2026-03-26T05:56:42.835Z",
+      "receivedAt": "2026-03-26T05:57:57.660Z",
+      "reminderSentAt": null,
+      "rebuildComment": "Хрень полная",
+      "adminSeenUserMessageAt": "2026-03-26T06:04:12.726Z"
+    },
+    {
+      "id": "dl_1774504978332_yvjori9",
+      "briefId": "br_1774504974308_mzj3cva",
+      "telegramUserId": 271823315,
+      "chatId": 271823315,
+      "userName": "SkIlyaA",
+      "status": "replied",
+      "createdAt": "2026-03-26T06:02:58.332Z",
+      "receivedAt": "2026-03-26T06:04:29.985Z",
+      "reminderSentAt": null,
+      "rebuildComment": "На англиском",
+      "adminSeenUserMessageAt": "2026-03-26T06:04:08.398Z"
+    },
+    {
+      "id": "dl_1774530559734_pqz9u8r",
+      "briefId": "br_1774530554871_bmda0mo",
+      "telegramUserId": 271823315,
+      "chatId": 271823315,
+      "userName": "SkIlyaA",
+      "status": "waiting",
+      "createdAt": "2026-03-26T13:09:19.734Z",
+      "receivedAt": "2026-03-26T13:10:03.929Z",
+      "reminderSentAt": null,
+      "rebuildComment": "Ответ на ответ",
+      "adminSeenUserMessageAt": "2026-03-26T13:10:59.604Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg_1774504637849",
+      "dialogId": "dl_1774504602835_qcno08e",
+      "role": "bot",
+      "content": "Проверка увидомления\n\nКак вам результат?",
+      "createdAt": "2026-03-26T05:57:17.849Z"
+    },
+    {
+      "id": "msg_1774504653994",
+      "dialogId": "dl_1774504602835_qcno08e",
+      "role": "user",
+      "content": "Хрень полная",
+      "createdAt": "2026-03-26T05:57:33.994Z"
+    },
+    {
+      "id": "msg_1774504677660",
+      "dialogId": "dl_1774504602835_qcno08e",
+      "role": "bot",
+      "content": "еще раз\n\nКак вам результат?",
+      "createdAt": "2026-03-26T05:57:57.660Z"
+    },
+    {
+      "id": "msg_1774505015985",
+      "dialogId": "dl_1774504978332_yvjori9",
+      "role": "bot",
+      "content": "Ghbdtn\n\nКак вам результат?",
+      "createdAt": "2026-03-26T06:03:35.985Z"
+    },
+    {
+      "id": "msg_1774505030065",
+      "dialogId": "dl_1774504978332_yvjori9",
+      "role": "user",
+      "content": "На англиском",
+      "createdAt": "2026-03-26T06:03:50.065Z"
+    },
+    {
+      "id": "msg_1774505069983",
+      "dialogId": "dl_1774504978332_yvjori9",
+      "role": "bot",
+      "content": "Тест картинки на русском\n\nКак вам результат?",
+      "createdAt": "2026-03-26T06:04:29.983Z"
+    },
+    {
+      "id": "msg_1774530603927",
+      "dialogId": "dl_1774530559734_pqz9u8r",
+      "role": "bot",
+      "content": "Ответ\n\nКак вам результат?",
+      "createdAt": "2026-03-26T13:10:03.927Z"
+    },
+    {
+      "id": "msg_1774530640576",
+      "dialogId": "dl_1774530559734_pqz9u8r",
+      "role": "user",
+      "content": "Ответ на ответ",
+      "createdAt": "2026-03-26T13:10:40.576Z"
+    }
+  ]
+}

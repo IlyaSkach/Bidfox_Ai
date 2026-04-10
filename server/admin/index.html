@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BidFox — Заявки</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+    h1 { color: #1a1d2e; margin-bottom: 24px; }
+    .brief-list { display: flex; flex-direction: column; gap: 16px; }
+    .brief-card {
+      background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .brief-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .brief-link { color: #4B5BE0; font-weight: 500; }
+    .brief-meta { font-size: 12px; color: #999; }
+    .brief-body { font-size: 14px; color: #666; margin-bottom: 16px; }
+    .send-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid #eee; }
+    .send-form label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .send-form textarea { width: 100%; min-height: 60px; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 12px; font-size: 14px; resize: vertical; }
+    .file-picker { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .file-picker input[type="file"] { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .btn-file {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 140px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid #cfd8ff; background: #eef1ff; color: #3045c8;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+    .btn-file:hover { background: #e4e9ff; border-color: #b8c5ff; }
+    .btn-file:active { transform: translateY(1px); }
+    .file-name { font-size: 12px; color: #667085; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-send { background: #4B5BE0; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .btn-send:hover { background: #3A4ACF; }
+    .btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-delete {
+      background: transparent; color: #c62828; border: 1px solid #ffcdd2;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;
+    }
+    .btn-delete:hover { background: #ffebee; }
+    .btn-delete:disabled { opacity: 0.5; cursor: not-allowed; }
+    .empty { color: #999; text-align: center; padding: 40px; }
+    .badge { font-size: 11px; padding: 4px 8px; border-radius: 6px; }
+    .badge-ok { background: #e8f5e9; color: #2e7d32; }
+    .badge-wait { background: #fff3e0; color: #e65100; }
+    .history-link { font-size: 12px; margin-left: 8px; color: #4B5BE0; text-decoration: none; }
+    .history-link:hover { text-decoration: underline; }
+    .history-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      margin-left: 6px; background: #ef4444; box-shadow: 0 0 0 2px #ffe5e5;
+      vertical-align: middle;
+    }
+    .user-info { font-size: 13px; color: #666; margin: 8px 0; }
+    .bot-link { font-size: 12px; color: #4B5BE0; word-break: break-all; }
+    .detail-panel {
+      position: fixed; top: 0; right: 0; width: 420px; max-width: 100%;
+      height: 100%; background: #fff; box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+      padding: 24px; overflow-y: auto; display: none;
+    }
+    .detail-panel.open { display: block; }
+    .detail-close { float: right; cursor: pointer; font-size: 24px; }
+    .detail-brief { background: #f7f8fc; padding: 12px; border-radius: 8px; margin: 16px 0; }
+    .detail-messages { margin: 16px 0; }
+    .msg { padding: 8px 12px; margin: 4px 0; border-radius: 8px; font-size: 14px; }
+    .msg-bot { background: #e8eaf6; }
+    .msg-user { background: #e3f2fd; margin-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>📋 BidFox — Заявки</h1>
+  <form method="post" action="logout" style="margin:-8px 0 16px;text-align:right;">
+    <button type="submit" class="btn-delete">Выйти</button>
+  </form>
+  <div class="brief-list" id="briefs"></div>
+
+  <div class="detail-panel" id="detailPanel">
+    <span class="detail-close" id="closeDetail">×</span>
+    <div id="detailContent"></div>
+  </div>
+
+  <script>
+    const API = location.pathname.includes('/bidfox-api') ? '/bidfox-api' : '';
+    const ADMIN_API_TOKEN = '__ADMIN_API_TOKEN__';
+    let BOT_USERNAME = 'BidfoxAiBot';
+
+    async function apiFetch(url, options) {
+      const opts = options ? { ...options } : {};
+      const headers = new Headers(opts.headers || {});
+      if (ADMIN_API_TOKEN) headers.set('x-admin-api-token', ADMIN_API_TOKEN);
+      opts.headers = headers;
+      return fetch(url, opts);
+    }
+
+    async function fetchConfig() {
+      try {
+        const r = await apiFetch(API + '/api/config');
+        const c = await r.json();
+        if (c.botUsername) BOT_USERNAME = c.botUsername;
+      } catch (_) {}
+    }
+    async function fetchBriefs() {
+      const r = await apiFetch(API + '/api/briefs');
+      return r.json();
+    }
+    async function fetchDialog(id) {
+      const r = await apiFetch(API + '/api/dialogs/' + id);
+      return r.json();
+    }
+    async function markClientRead(dialogId) {
+      await apiFetch(API + '/api/dialogs/' + encodeURIComponent(dialogId) + '/mark-client-read', { method: 'POST' });
+    }
+
+    async function deleteBriefById(briefId) {
+      const url = API + '/api/briefs/' + encodeURIComponent(briefId) + '/delete';
+      const r = await apiFetch(url, { method: 'POST' });
+      const raw = await r.text();
+      let data = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch (_) {}
+      if (!r.ok) {
+        const hint = data.error || (raw && raw.trim().startsWith('<') ? 'сервер вернул HTML (проверьте URL API и деплой)' : raw.slice(0, 200));
+        throw new Error(hint || 'HTTP ' + r.status);
+      }
+    }
+
+    async function sendResult(briefId, mediaPlan, creative, photoFile) {
+      const form = new FormData();
+      form.append('mediaPlan', mediaPlan);
+      form.append('creative', creative);
+      if (photoFile) form.append('photo', photoFile);
+
+      const r = await apiFetch(API + '/api/briefs/' + briefId + '/send-result', {
+        method: 'POST',
+        body: form,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Ошибка отправки');
+    }
+
+    function renderBriefs(briefs) {
+      const el = document.getElementById('briefs');
+      if (!briefs.length) {
+        el.innerHTML = '<div class="empty">Нет заявок</div>';
+        return;
+      }
+      el.innerHTML = briefs.map((b) => {
+        const botLink = 'https://t.me/' + BOT_USERNAME + '?start=' + encodeURIComponent(b.id);
+        const userInfo = b.hasDialog && b.dialog
+          ? ('@' + (b.dialog.userName || '—') + ' · ID: ' + b.dialog.telegramUserId)
+          : '';
+        const histLink = b.hasDialog
+          ? '<a href="#" class="history-link" onclick="openDetail(\'' + b.dialog.id + '\');return false">История</a>' + (b.hasClientMessage ? '<span class="history-dot" title="Есть сообщение от клиента"></span>' : '')
+          : '';
+        const linkBlock = !b.hasDialog ? '<div class="bot-link">Ссылка для пользователя: <a href="' + botLink + '" target="_blank">' + botLink + '</a></div>' : '';
+        const hint = !b.hasDialog ? '<p style="font-size:12px;color:#e65100;margin-top:8px;">Пользователь должен нажать «Получить подборку в боте» на сайте и перейти по ссылке — тогда появится «В боте».</p>' : '';
+        return '<div class="brief-card" data-id="' + b.id + '">' +
+          '<div class="brief-header">' +
+            '<a href="' + b.url + '" target="_blank" class="brief-link">' + b.url + '</a>' +
+            '<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="badge ' + (b.hasDialog ? 'badge-ok' : 'badge-wait') + '">' + (b.hasDialog ? 'В боте' : 'Ожидает') + '</span> ' + histLink +
+              '<button type="button" class="btn-delete" onclick="doDeleteBrief(\'' + b.id + '\', this)">Удалить</button>' +
+            '</span>' +
+          '</div>' +
+          (userInfo ? '<div class="user-info">' + userInfo + '</div>' : '') +
+          '<div class="brief-body">' + b.desc + '</div>' +
+          '<div class="brief-meta"><strong>Бюджет:</strong> ' + b.budget + ' · ' + new Date(b.createdAt).toLocaleString('ru') + '</div>' +
+          linkBlock +
+          '<div class="send-form">' +
+            '<label>Текст (медиаплан, креатив):</label>' +
+            '<textarea id="text-' + b.id + '" placeholder="Введите текст для отправки пользователю..."></textarea>' +
+            '<label>Картинка (необязательно):</label>' +
+            '<label class="file-picker">' +
+              '<input type="file" id="photo-' + b.id + '" accept="image/*" onchange="onPhotoPicked(\'' + b.id + '\', this)">' +
+              '<span class="btn-file">Выберите файл</span>' +
+              '<span class="file-name" id="photo-name-' + b.id + '">Файл не выбран</span>' +
+            '</label>' +
+            '<br><button type="button" class="btn-send" onclick="doSend(\'' + b.id + '\', this)">Отправить пользователю</button>' +
+            hint +
+          '</div></div>';
+      }).join('');
+    }
+
+    function onPhotoPicked(briefId, input) {
+      const nameEl = document.getElementById('photo-name-' + briefId);
+      if (!nameEl) return;
+      const file = input?.files?.[0];
+      nameEl.textContent = file ? file.name : 'Файл не выбран';
+    }
+
+    async function doDeleteBrief(briefId, btn) {
+      if (!confirm('Удалить эту заявку? Вместе с ней из базы пропадут связанные диалоги и переписка. Отменить будет нельзя.')) return;
+      if (btn) btn.disabled = true;
+      try {
+        await deleteBriefById(briefId);
+        const panel = document.getElementById('detailPanel');
+        if (panel?.classList.contains('open')) panel.classList.remove('open');
+        loadAll({ force: true });
+      } catch (e) {
+        alert('Ошибка: ' + (e.message || e));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function doSend(briefId, btn) {
+      const textEl = document.getElementById('text-' + briefId);
+      const photoEl = document.getElementById('photo-' + briefId);
+      const text = (textEl?.value || '').trim();
+      const photoFile = photoEl?.files?.[0];
+
+      if (!text && !photoFile) {
+        alert('Введите текст или прикрепите картинку');
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+
+      try {
+        await sendResult(briefId, text, '', photoFile);
+        alert('Отправлено!');
+        if (textEl) textEl.value = '';
+        if (photoEl) {
+          photoEl.value = '';
+          onPhotoPicked(briefId, photoEl);
+        }
+        loadAll({ force: true });
+      } catch (e) {
+        const msg = e.message === 'Failed to fetch' ? 'API не отвечает. Убедитесь, что npm run api запущен.' : e.message;
+        alert('Ошибка: ' + msg);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function openDetail(dialogId) {
+      await markClientRead(dialogId);
+      const d = await fetchDialog(dialogId);
+      const content = document.getElementById('detailContent');
+      content.innerHTML = `
+        <h3>История диалога</h3>
+        <div class="detail-brief">
+          <strong>Бриф:</strong><br>
+          <a href="${d.brief?.url}" target="_blank">${d.brief?.url}</a><br>
+          ${d.brief?.desc}<br>
+          Бюджет: ${d.brief?.budget}
+        </div>
+        <h4>Сообщения</h4>
+        <div class="detail-messages">
+          ${(d.messages || []).map((m) => `
+            <div class="msg msg-${m.role}">${m.content.replace(/\n/g, '<br>')}</div>
+          `).join('') || '<em>Нет сообщений</em>'}
+        </div>
+      `;
+      document.getElementById('detailPanel').classList.add('open');
+      loadAll({ force: true });
+    }
+
+    /** Не перерисовывать список, пока менеджер что-то вводит — иначе текст и выбор файла сбрасываются. */
+    function shouldSkipAutoRefresh() {
+      const root = document.getElementById('briefs');
+      if (!root) return false;
+      if (root.querySelector('textarea:focus, input:focus')) return true;
+      if ([...root.querySelectorAll('textarea')].some((t) => (t.value || '').trim() !== '')) return true;
+      if ([...root.querySelectorAll('input[type=file]')].some((i) => i.files && i.files.length > 0)) return true;
+      return false;
+    }
+
+    async function loadAll(options) {
+      const force = options && options.force === true;
+      await fetchConfig();
+      const briefs = await fetchBriefs();
+      if (!force && shouldSkipAutoRefresh()) return;
+      renderBriefs(briefs);
+    }
+
+    document.getElementById('closeDetail').onclick = () => {
+      document.getElementById('detailPanel').classList.remove('open');
+    };
+
+    loadAll({ force: true });
+    setInterval(() => loadAll(), 15000);
+  </script>
+</body>
+</html>
